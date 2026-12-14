@@ -1,26 +1,24 @@
 #!/usr/bin/env bash
-# deploy.sh — находит последнюю версию myapp и распаковывает в deploy/
+# Скачивает и распаковывает последнюю версию myapp.
 set -euo pipefail
 
-PASSWORD="____"   # ВПИШИТЕ пароль
+PASSWORD="${ART_PASSWORD:?Задайте переменную ART_PASSWORD}"
 REPO="myapp-local"
-ART_URL="http://localhost:8081/artifactory"
+ART_URL="${ART_URL:-http://localhost:8081/artifactory}"
 
-versions=$(curl -fsS -u "admin:$PASSWORD" "$ART_URL/api/storage/$REPO/myapp/" \
-  | grep -o '"uri" : "/[^"]*"' \
-  | sed 's#"uri" : "/##; s#"##' \
-  | sort -V)
-
-# 1. ВПИШИТЕ: как взять последнюю строку списка:
-latest=$(echo "$versions" | ____)
+listing=$(curl -fsS -u "admin:$PASSWORD" "$ART_URL/api/storage/$REPO/myapp/")
+latest=$(jq -r '.children[]? | select(.folder) | .uri | select(test("^/[0-9]+[.][0-9]+[.][0-9]+$")) | ltrimstr("/")' <<< "$listing" | sort -V | tail -n 1)
+if [[ -z "$latest" ]]; then
+  echo "В $REPO нет версий myapp" >&2
+  exit 1
+fi
 echo "Последняя версия: $latest"
 
 file="myapp-$latest.tar.gz"
-curl -fsS -u "admin:$PASSWORD" -o "/tmp/$file" \
-  "$ART_URL/$REPO/myapp/$latest/$file"
+archive=$(mktemp "./.${file}.XXXXXX")
+trap 'rm -f "$archive"' EXIT
+curl -fsS -u "admin:$PASSWORD" -o "$archive" "$ART_URL/$REPO/myapp/$latest/$file"
 
-rm -rf deploy && mkdir deploy
-# 2. ВПИШИТЕ команду распаковки /tmp/$file в каталог deploy:
-____
-
+mkdir -p deploy
+tar -xzf "$archive" -C deploy
 echo "Развёрнута версия: $(cat deploy/VERSION)"

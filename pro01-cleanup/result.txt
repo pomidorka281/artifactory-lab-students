@@ -1,0 +1,15 @@
+Опубликовано: myapp-local/myapp/1.0.0/myapp-1.0.0.tar.gz
+Опубликовано: myapp-local/myapp/1.0.1/myapp-1.0.1.tar.gz
+Опубликовано: myapp-local/myapp/1.0.2/myapp-1.0.2.tar.gz
+Опубликовано: myapp-local/myapp/1.0.3/myapp-1.0.3.tar.gz
+Опубликовано: myapp-local/myapp/1.0.4/myapp-1.0.4.tar.gz
+
+$ ./cleanup.sh
+Найдено версий: 5, оставляем последние 2
+Удалено: 1.0.0
+Удалено: 1.0.1
+Удалено: 1.0.2
+
+Версии после очистки
+/1.0.3
+/1.0.4

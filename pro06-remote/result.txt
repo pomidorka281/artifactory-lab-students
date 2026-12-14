@@ -1,0 +1,16 @@
+Первая загрузка: HTTP 200, 2.424310 с
+Вторая загрузка: HTTP 200, 0.009923 с
+
+Файл в кэше Artifactory
+{
+  "repo": "maven-central-cache",
+  "path": "/junit/junit/4.13.2/junit-4.13.2.jar",
+  "size": "384581",
+  "checksums": {
+    "sha1": "8ac9e16d933b6fb43bc7f576336b8f4d7eb5ba12",
+    "md5": "d98a9a02a99a9acd22d7653cbcc1f31f",
+    "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3"
+  }
+}
+
+Remote загружает пакеты из внешнего источника и кэширует их. Local хранит опубликованные в него файлы.

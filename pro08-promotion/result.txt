@@ -1,0 +1,9 @@
+PUT dev → HTTP 201
+GET dev → HTTP 200
+PUT prod → HTTP 201
+
+dev   c7432b6d1096b97c5e6a166ccab427ee163492b24514373a7ac6f422cce8b5c9
+prod  c7432b6d1096b97c5e6a166ccab427ee163492b24514373a7ac6f422cce8b5c9
+файл  c7432b6d1096b97c5e6a166ccab427ee163492b24514373a7ac6f422cce8b5c9
+
+Повторная сборка может дать другие байты из-за изменений в зависимостях или окружении.

@@ -1,24 +1,23 @@
 #!/usr/bin/env bash
-# cleanup.sh — оставляет 2 последние версии myapp, остальные удаляет
+# Оставляет две последние версии myapp.
 set -euo pipefail
 
-PASSWORD="____"   # ВПИШИТЕ пароль
+PASSWORD="${ART_PASSWORD:?Задайте переменную ART_PASSWORD}"
 REPO="myapp-local"
-ART_URL="http://localhost:8081/artifactory"
+ART_URL="${ART_URL:-http://localhost:8081/artifactory}"
 KEEP=2
 
-versions=$(curl -fsS -u "admin:$PASSWORD" "$ART_URL/api/storage/$REPO/myapp/" \
-  | grep -o '"uri" : "/[^"]*"' \
-  | sed 's#"uri" : "/##; s#"##' \
-  | sort -V)
-
-total=$(echo "$versions" | wc -l | tr -d ' ')
+listing=$(curl -fsS -u "admin:$PASSWORD" "$ART_URL/api/storage/$REPO/myapp/")
+versions=$(jq -r '.children[]? | select(.folder) | .uri | select(test("^/[0-9]+[.][0-9]+[.][0-9]+$")) | ltrimstr("/")' <<< "$listing" | sort -V)
+total=$(printf '%s\n' "$versions" | awk 'NF { count++ } END { print count + 0 }')
 echo "Найдено версий: $total, оставляем последние $KEEP"
 
-to_delete=$(echo "$versions" | head -n "$((total - KEEP))")
+if (( total <= KEEP )); then
+  exit 0
+fi
 
-for v in $to_delete; do
-  # ВПИШИТЕ HTTP-метод удаления:
-  curl -fsS -u "admin:$PASSWORD" -X ____ -o /dev/null "$ART_URL/$REPO/myapp/$v/"
-  echo "Удалено: $v"
-done
+to_delete=$(printf '%s\n' "$versions" | head -n "$((total - KEEP))")
+while IFS= read -r version; do
+  curl -fsS -u "admin:$PASSWORD" -X DELETE -o /dev/null "$ART_URL/$REPO/myapp/$version/"
+  echo "Удалено: $version"
+done <<< "$to_delete"
